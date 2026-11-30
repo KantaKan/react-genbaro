@@ -19,6 +19,12 @@ describe("BadgeSheet", () => {
     expect(screen.getByText("3 classmates have this too")).toBeInTheDocument();
   });
 
+  it("shows who gave it and why", () => {
+    render(<BadgeSheet badge={{ ...hack, givenBy: "Fia", note: "Clearest demo" }} meId="me" pinned={[]} holders={0} onClose={() => {}} onSaved={() => {}} />);
+    expect(screen.getByText("From Fia · 7 Nov 2026")).toBeInTheDocument();
+    expect(screen.getByText("“Clearest demo”")).toBeInTheDocument();
+  });
+
   it("pins it by sending only the pin list", async () => {
     const onSaved = vi.fn();
     render(<BadgeSheet badge={hack} meId="me" pinned={["b9"]} holders={0} onClose={() => {}} onSaved={onSaved} />);

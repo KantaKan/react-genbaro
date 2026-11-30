@@ -16,6 +16,7 @@ import { AppErrorBanner } from "./components/AppErrorBanner";
 import { useAuthActions } from "./features/auth/useAuthActions";
 
 const AdminTablePage = lazy(() => import("./components/AdminTablePage").then((module) => ({ default: module.AdminTablePage })));
+const AdminBadgesPage = lazy(() => import("./admin/badges/BadgesPage").then((m) => ({ default: m.BadgesPage })));
 const AdminUsersPage = lazy(() => import("./admin/accounts/AccountsPage").then((m) => ({ default: m.AccountsPage })));
 const UserProfilePage = lazy(() => import("./pages/UserProfilePage"));
 const DirectoryRoute = lazy(() => import("./learner/classmates/DirectoryRoute"));
@@ -119,6 +120,7 @@ function AppContent() {
             <Route path="table" element={<AdminTablePage />} />
             <Route path="table/:id" element={<AdminTableRedirect />} />
             <Route path="users" element={<AdminUsersPage />} />
+            <Route path="badges" element={<AdminBadgesPage />} />
             <Route path="garden" element={<GenmateGardenPage />} />
             <Route path="cohort-farm" element={<AdminCohortFarmPage />} />
             <Route path="weekly-summary" element={<WeeklySummaryPage />} />

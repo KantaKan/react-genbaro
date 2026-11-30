@@ -6,6 +6,8 @@ export interface Badge {
   imageUrl?: string;
   color?: string;
   style?: "pixel" | "rounded" | "minimal" | "image";
+  note?: string;
+  givenBy?: string;
   awardedAt: string;
 }
 

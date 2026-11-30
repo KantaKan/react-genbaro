@@ -1,4 +1,4 @@
-import { CalendarRange, Crown, FileBarChart, Slack, KeyRound, HeartHandshake, CalendarOff, Download, SlidersHorizontal, UsersRound, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, Gamepad2, History, IdCard, Megaphone, MessageCircle, Smile, Sprout, Sun, Trophy, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Award, CalendarRange, Crown, FileBarChart, Slack, KeyRound, HeartHandshake, CalendarOff, Download, SlidersHorizontal, UsersRound, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, Gamepad2, History, IdCard, Megaphone, MessageCircle, Smile, Sprout, Sun, Trophy, Users, Wrench, type LucideIcon } from "lucide-react";
 import type { Capability } from "../team/perm";
 
 export type AdminSection = "Daily" | "Learners" | "Engage" | "Play" | "Cohort";
@@ -26,6 +26,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Accounts", to: "/admin/users", icon: IdCard, section: "Learners", cap: "cohort_admin" },
   { label: "GenMate groups", to: "/admin/groups", icon: UsersRound, section: "Learners", cap: "cohort_admin" },
   { label: "GenMate Cup", to: "/admin/cup", icon: Trophy, section: "Engage" },
+  { label: "Badges", to: "/admin/badges", icon: Award, section: "Engage", cap: "gifts" },
   { label: "Announcements", to: "/admin/announce", icon: Megaphone, section: "Engage", cap: "announce" },
   { label: "Talk Board", to: "/admin/board", icon: MessageCircle, section: "Engage" },
   { label: "Garden & Cohort field", to: "/admin/garden", icon: Sprout, section: "Play" },

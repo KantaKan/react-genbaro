@@ -16,9 +16,10 @@ describe("AwardBadgeSheet", () => {
   it("awards a picked badge to everyone selected in one call", async () => {
     const onAwarded = open();
     fireEvent.click(screen.getByRole("button", { name: /Problem Solver/ }));
+    fireEvent.change(screen.getByLabelText("Why"), { target: { value: "  Fixed the build  " } });
     fireEvent.click(screen.getByRole("button", { name: "Award to 2" }));
     await waitFor(() => expect(onAwarded).toHaveBeenCalled());
-    expect(api.post).toHaveBeenCalledWith("/admin/badges/bulk", expect.objectContaining({ userIds: ["u1", "u2"], name: "Problem Solver", emoji: "🐛" }));
+    expect(api.post).toHaveBeenCalledWith("/admin/badges/bulk", expect.objectContaining({ userIds: ["u1", "u2"], name: "Problem Solver", emoji: "🐛", note: "Fixed the build" }));
   });
 
   it("makes a new badge from name, emoji and color", async () => {

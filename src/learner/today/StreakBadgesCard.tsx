@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Badge } from "@/domain/types";
 import { Medal } from "./Medal";
@@ -5,12 +6,45 @@ import { BadgeSticker } from "@/components/badge/BadgeSticker";
 import { Bone } from "@/components/LoadingSkeleton";
 
 const MAX = 8; // two rows of four
+const SEEN = "baro-seen-badge";
+const FRESH_MS = 3 * 24 * 3600_000;
+
+function readSeen() {
+  try {
+    return localStorage.getItem(SEEN);
+  } catch {
+    return null;
+  }
+}
 
 export function StreakBadgesCard({ badges, perfectWeek, weekOnTime }: { badges: Badge[]; perfectWeek: boolean; weekOnTime: number }) {
   const newest = [...badges].sort((a, b) => (b.awardedAt > a.awardedAt ? 1 : b.awardedAt < a.awardedAt ? -1 : 0));
   const shown = newest.slice(0, MAX);
+  const [seen, setSeen] = useState(readSeen);
+  const latest = newest[0];
+  const fresh = latest?._id && latest._id !== seen && Date.now() - new Date(latest.awardedAt).getTime() < FRESH_MS ? latest : null;
+  const dismiss = () => {
+    try {
+      localStorage.setItem(SEEN, fresh!._id!);
+    } catch {
+      /* private mode */
+    }
+    setSeen(fresh!._id!);
+  };
   return (
     <section className="l-card p-[22px]">
+      {fresh && (
+        <div className="-mx-1.5 -mt-1.5 mb-4 flex items-center gap-3 rounded-2xl bg-l-sub p-3 shadow-[0_0_0_1px_var(--l-hair)]">
+          <BadgeSticker name={fresh.name} emoji={fresh.emoji || undefined} imageUrl={fresh.imageUrl || undefined} color={fresh.color || undefined} size="md" />
+          <div className="min-w-0 flex-1">
+            <p className="text-body font-semibold">{fresh.givenBy ? `New badge from ${fresh.givenBy}` : "You got a new badge"}</p>
+            <p className="truncate text-small text-l-ink2">{fresh.note ? `“${fresh.note}”` : fresh.name}</p>
+          </div>
+          <button type="button" aria-label="Dismiss" onClick={dismiss} className="grid h-7 w-7 place-items-center rounded-full text-l-ink3 hover:bg-l-card hover:text-l-ink">
+            ✕
+          </button>
+        </div>
+      )}
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-title font-semibold">Badges</h3>
         {badges.length > MAX && (

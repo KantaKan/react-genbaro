@@ -39,7 +39,8 @@ export function BadgeSheet({ badge, meId, pinned, holders, onClose, onSaved }: P
           </div>
         </div>
         <SheetTitle className="mt-4 text-center text-lg">{badge.name}</SheetTitle>
-        <SheetDescription className="text-center">{`Earned ${earned}`}</SheetDescription>
+        <SheetDescription className="text-center">{badge.givenBy ? `From ${badge.givenBy} · ${earned}` : `Earned ${earned}`}</SheetDescription>
+        {badge.note && <p className="mt-3 rounded-2xl bg-muted px-4 py-3 text-center text-sm">{`“${badge.note}”`}</p>}
         {holders > 0 && <p className="mt-3 text-center text-sm text-muted-foreground">{`${holders} classmate${holders === 1 ? " has" : "s have"} this too`}</p>}
         {id && (
           <div className="mt-5 grid gap-1.5">

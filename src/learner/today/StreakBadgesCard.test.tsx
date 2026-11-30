@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { StreakBadgesCard } from "./StreakBadgesCard";
 import type { Badge } from "@/domain/types";
@@ -46,5 +46,24 @@ describe("StreakBadgesCard", () => {
   it("invites you to earn one when there are none yet", () => {
     renderCard([]);
     expect(screen.getByText("Badges you earn show up here.")).toBeInTheDocument();
+  });
+
+  it("celebrates a badge from the last 3 days until dismissed", () => {
+    localStorage.clear();
+    const fresh = badge("Hackathon", new Date(Date.now() - 3600_000).toISOString(), { _id: "b1", givenBy: "Fia", note: "Clearest demo" });
+    const { unmount } = renderCard([fresh, badge("Old one", "2026-01-01T00:00:00Z", { _id: "b0" })]);
+    expect(screen.getByText("New badge from Fia")).toBeInTheDocument();
+    expect(screen.getByText("“Clearest demo”")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByText("New badge from Fia")).toBeNull();
+    unmount();
+    renderCard([fresh]);
+    expect(screen.queryByText("New badge from Fia")).toBeNull();
+  });
+
+  it("does not celebrate old badges", () => {
+    localStorage.clear();
+    renderCard([badge("Old one", "2026-01-01T00:00:00Z", { _id: "b0", givenBy: "Fia" })]);
+    expect(screen.queryByText(/New badge/)).toBeNull();
   });
 });

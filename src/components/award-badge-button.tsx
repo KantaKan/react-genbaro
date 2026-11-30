@@ -47,6 +47,7 @@ export function AwardBadgeSheet({ userIds, open, onOpenChange, onAwarded }: Shee
   const [picked, setPicked] = useState(0);
   const [draft, setDraft] = useState<Draft>({ name: "", emoji: "🏆", imageUrl: "", color: COLORS[0] });
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
   const pic = usePictureCheck(tab === "new" ? draft.imageUrl.trim() : "");
   const badge = tab === "pick" ? PRESETS[picked] : { ...draft, name: draft.name.trim(), imageUrl: draft.imageUrl.trim() };
   const n = userIds.length;
@@ -54,7 +55,7 @@ export function AwardBadgeSheet({ userIds, open, onOpenChange, onAwarded }: Shee
   const award = async () => {
     setBusy(true);
     try {
-      const res = await api.post("/admin/badges/bulk", { userIds, type: badge.name, ...badge });
+      const res = await api.post("/admin/badges/bulk", { userIds, type: badge.name, ...badge, note: note.trim() });
       const { successCount = 0, failCount = 0 } = res.data ?? {};
       if (successCount) toast.success(`Gave ${badge.name} to ${successCount} learner${successCount === 1 ? "" : "s"}`);
       if (failCount) toast.warning(`Couldn't give it to ${failCount} learner${failCount === 1 ? "" : "s"}`);
@@ -128,6 +129,11 @@ export function AwardBadgeSheet({ userIds, open, onOpenChange, onAwarded }: Shee
             </div>
           </div>
         )}
+
+        <label className="grid gap-1 text-xs text-muted-foreground">
+          Why (optional, they'll see it)
+          <textarea aria-label="Why" value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} rows={2} placeholder="Your demo was the clearest one today." className="resize-none rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+        </label>
 
         <div className="flex items-end justify-around rounded-xl bg-muted p-3 text-foreground">
           <BadgeSticker {...badge} name={badge.name || "Untitled"} showName />
