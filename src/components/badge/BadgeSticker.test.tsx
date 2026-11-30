@@ -51,6 +51,23 @@ describe("BadgeSticker", () => {
     expect(screen.getByText("7 Nov")).toBeInTheDocument();
   });
 
+  it("matches the Medal box so captions line up in mixed rows", () => {
+    render(<BadgeSticker name="Seedling" emoji="🌱" />);
+    expect(screen.getByRole("img", { name: "Seedling" })).toHaveStyle({ width: "68px", height: "68px" });
+  });
+
+  it("sweeps the gloss with a duration Tailwind can generate", () => {
+    const { container } = render(<BadgeSticker name="Seedling" emoji="🌱" />);
+    const gloss = container.querySelector('[class*="group-hover:translate-x-full"]');
+    expect(gloss?.className).toContain("group-hover:duration-1000");
+    expect(gloss?.className).not.toMatch(/duration-\[/);
+  });
+
+  it("wraps a long one-word name instead of overflowing", () => {
+    render(<BadgeSticker name="Collaboration" emoji="🤝" showName />);
+    expect(screen.getByText("Collaboration")).toHaveClass("break-words");
+  });
+
   it("uses the name as the hover title unless given one", () => {
     const { rerender } = render(<BadgeSticker name="Seedling" emoji="🌱" />);
     expect(screen.getByTitle("Seedling")).toBeInTheDocument();

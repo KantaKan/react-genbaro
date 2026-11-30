@@ -13,7 +13,7 @@ export type BadgeStickerProps = {
   className?: string;
 };
 
-const PX = { lg: 64, md: 40, sm: 24 } as const;
+const PX = { lg: 68, md: 40, sm: 24 } as const;
 
 export function BadgeSticker({ name, emoji, imageUrl, color = "#6366f1", size = "lg", showName, sub, title, className }: BadgeStickerProps) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -45,7 +45,7 @@ export function BadgeSticker({ name, emoji, imageUrl, color = "#6366f1", size = 
         )}
       </span>
       <span aria-hidden className="pointer-events-none absolute inset-[6%] overflow-hidden rounded-full motion-reduce:hidden">
-        <span className="absolute inset-0 -translate-x-full bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,.55)_50%,transparent_65%)] group-hover:translate-x-full group-hover:transition-transform group-hover:duration-[900ms]" />
+        <span className="absolute inset-0 -translate-x-full bg-[linear-gradient(115deg,transparent_35%,rgba(255,255,255,.55)_50%,transparent_65%)] group-hover:translate-x-full group-hover:transition-transform group-hover:duration-1000" />
       </span>
     </span>
   );
@@ -54,7 +54,7 @@ export function BadgeSticker({ name, emoji, imageUrl, color = "#6366f1", size = 
   return (
     <span className={cn("flex flex-col items-center gap-1.5 text-center", className)}>
       {sticker}
-      <span className="text-small font-semibold leading-tight">{name}</span>
+      <span className="max-w-full break-words text-small font-semibold leading-tight">{name}</span>
       {sub && <span className="text-micro opacity-60">{sub}</span>}
     </span>
   );
