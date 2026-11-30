@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { BadgeRenderer } from "@/components/badge-renderer";
+import { BadgeSticker } from "@/components/badge/BadgeSticker";
 import { useAuth } from "@/AuthContext";
 import { safeUrl } from "@/learner/lib/usePeople";
 import { useUserData } from "@/application/contexts/UserDataContext";
@@ -331,11 +331,11 @@ const UserProfilePage: React.FC = () => {
                         className={`cursor-pointer transition-all ${editPinnedBadges.includes(badge._id!) ? "ring-4 ring-primary rounded-xl scale-110" : "opacity-50 grayscale hover:grayscale-0"}`}
                         onClick={() => togglePinBadge(badge._id!)}
                       >
-                        <BadgeRenderer badge={badge} />
+                        <BadgeSticker name={badge.name} emoji={badge.emoji || undefined} imageUrl={badge.imageUrl || undefined} color={badge.color || undefined} size="md" showName className="w-[72px]" />
                       </div>
                     ))
                   ) : (
-                    pinnedBadges.map(badge => <BadgeRenderer key={badge._id} badge={badge} />)
+                    pinnedBadges.map(badge => <BadgeSticker key={badge._id} name={badge.name} emoji={badge.emoji || undefined} imageUrl={badge.imageUrl || undefined} color={badge.color || undefined} size="md" showName className="w-[72px]" />)
                   )}
                 </div>
               </div>
@@ -549,7 +549,7 @@ const UserProfilePage: React.FC = () => {
                 {user.badges && user.badges.length > 0 ? (
                   user.badges.map((badge, idx) => (
                     <div key={badge._id || idx} className="flex justify-center">
-                      <BadgeRenderer badge={badge} />
+                      <BadgeSticker name={badge.name} emoji={badge.emoji || undefined} imageUrl={badge.imageUrl || undefined} color={badge.color || undefined} showName className="w-[88px]" />
                     </div>
                   ))
                 ) : (

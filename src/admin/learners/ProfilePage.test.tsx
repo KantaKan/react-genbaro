@@ -38,7 +38,7 @@ const ov: Overview = {
   course: { week_number: 13, total_weeks: 16, day_number: 62, course_days: 80 },
   best_streak: 14,
   cohort_attendance: 0.912,
-  badges: [{ name: "Seedling", emoji: "🌱", awarded_at: "2026-11-07T00:00:00Z" }],
+  badges: [{ name: "Seedling", emoji: "🌱", image_url: "https://example.com/seed.png", awarded_at: "2026-11-07T00:00:00Z" }],
   neighbors: { prev: "u0", next: "u2", index: 1, total: 28 },
   plant: { palette: "", species: "", pot: "", leaf: "", flower: "", stem: "" },
 };
@@ -85,6 +85,8 @@ describe("ProfilePage", () => {
     expect(await screen.findByText("Cohort avg 91.2%")).toBeInTheDocument();
     expect(screen.getByText("Best 14")).toBeInTheDocument();
     expect(screen.getByTitle(/Seedling/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Seedling" })).toBeInTheDocument();
+    expect(document.querySelector('img[src="https://example.com/seed.png"]')).not.toBeNull();
     expect(screen.getByText("2 of 28")).toBeInTheDocument();
   });
 
