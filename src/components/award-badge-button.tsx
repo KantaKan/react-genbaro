@@ -1,388 +1,161 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BadgePlus, Award, Sparkles, Palette } from "lucide-react";
-import { awardBadge } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { Award } from "lucide-react";
 import { toast } from "sonner";
-import { BadgeRenderer, badgeColors } from "./badge-renderer";
+import { api } from "@/infrastructure/api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { BadgeSticker } from "@/components/badge/BadgeSticker";
+import { cn } from "@/lib/utils";
 
-interface AwardBadgeButtonProps {
-  userId: string;
-  onBadgeAwarded?: () => void;
+type Draft = { name: string; emoji: string; imageUrl: string; color: string };
+
+const PRESETS: Draft[] = [
+  { name: "First Reflection", emoji: "✨", imageUrl: "", color: "#a855f7" },
+  { name: "Consistent Reflector", emoji: "🔥", imageUrl: "", color: "#f97316" },
+  { name: "Insightful Learner", emoji: "💡", imageUrl: "", color: "#eab308" },
+  { name: "Problem Solver", emoji: "🐛", imageUrl: "", color: "#22c55e" },
+  { name: "Great Teammate", emoji: "🤝", imageUrl: "", color: "#14b8a6" },
+  { name: "Star Performer", emoji: "⭐", imageUrl: "", color: "#eab308" },
+  { name: "Creative Thinker", emoji: "🎨", imageUrl: "", color: "#ec4899" },
+  { name: "Helpful Collaborator", emoji: "🌟", imageUrl: "", color: "#6366f1" },
+];
+const EMOJIS = ["🏆", "🎯", "💎", "🔥", "⭐", "🚀", "💡", "🤝", "🎤", "🎨", "📚", "💪"];
+const COLORS = ["#6366f1", "#22c55e", "#14b8a6", "#eab308", "#f97316", "#ef4444", "#ec4899", "#a855f7", "#71717a"];
+
+function usePictureCheck(url: string) {
+  const [state, setState] = useState<"idle" | "checking" | "ok" | "bad">("idle");
+  useEffect(() => {
+    if (!url) return setState("idle");
+    setState("checking");
+    let live = true;
+    const img = new Image();
+    img.onload = () => live && setState("ok");
+    img.onerror = () => live && setState("bad");
+    img.src = url;
+    return () => {
+      live = false;
+    };
+  }, [url]);
+  return state;
 }
 
-const predefinedBadges = [
-  { id: "first-reflection", name: "First Reflection", emoji: "✨", description: "Awarded for submitting their very first daily reflection." },
-  { id: "consistent-reflector", name: "Consistent Reflector", emoji: "🔥", description: "Awarded for maintaining a reflection streak of 7 days." },
-  { id: "insightful-learner", name: "Insightful Learner", emoji: "💡", description: "Awarded for exceptionally thoughtful or detailed reflections." },
-  { id: "problem-solver", name: "Problem Solver", emoji: "🐛", description: "Awarded for demonstrating strong problem-solving skills in their technical sessions." },
-  { id: "great-teammate", name: "Great Teammate", emoji: "🤝", description: "Awarded for positive contributions to group projects or peer support." },
-  { id: "star-performer", name: "Star Performer", emoji: "⭐", description: "Awarded for outstanding performance and dedication." },
-  { id: "creative-thinker", name: "Creative Thinker", emoji: "🎨", description: "Awarded for innovative approaches and creative solutions." },
-  { id: "helpful-collaborator", name: "Helpful Collaborator", emoji: "🌟", description: "Awarded for consistently helping peers and sharing knowledge." },
-];
+type SheetProps = { userIds: string[]; open: boolean; onOpenChange: (o: boolean) => void; onAwarded?: () => void };
 
-const emojiOptions = [
-  "🏆", "🎯", "💎", "🔥", "⭐", "🌟", "✨", "💫", "🚀", "🎉",
-  "🎊", "🎁", "🏅", "🥇", "🥈", "🥉", "👑", "💪", "💯", "🌈",
-  "🦄", "🎮", "🎸", "🎹", "🎤", "🎧", "📚", "🎓", "🏫", "🔬",
-  "🧪", "💻", "🖥️", "⌨️", "🖱️", "💾", "📱", "📸", "🎥", "🎬",
-];
+export function AwardBadgeSheet({ userIds, open, onOpenChange, onAwarded }: SheetProps) {
+  const [tab, setTab] = useState<"pick" | "new">("pick");
+  const [picked, setPicked] = useState(0);
+  const [draft, setDraft] = useState<Draft>({ name: "", emoji: "🏆", imageUrl: "", color: COLORS[0] });
+  const [busy, setBusy] = useState(false);
+  const pic = usePictureCheck(tab === "new" ? draft.imageUrl.trim() : "");
+  const badge = tab === "pick" ? PRESETS[picked] : { ...draft, name: draft.name.trim(), imageUrl: draft.imageUrl.trim() };
+  const n = userIds.length;
 
-export function AwardBadgeButton({ userId, onBadgeAwarded }: AwardBadgeButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [activeTab, setActiveTab] = useState<"predefined" | "custom">("custom");
-  
-  const [selectedPredefinedBadge, setSelectedPredefinedBadge] = useState<string | null>(null);
-  
-   const [customBadge, setCustomBadge] = useState({
-     type: "",
-     name: "",
-     emoji: "",
-     imageUrl: "",
-     color: "#3B82F6", // Default blue
-     style: "pixel" as "pixel" | "rounded" | "minimal" | "image",
-   });
+  const award = async () => {
+    setBusy(true);
+    try {
+      const res = await api.post("/admin/badges/bulk", { userIds, type: badge.name, ...badge });
+      const { successCount = 0, failCount = 0 } = res.data ?? {};
+      if (successCount) toast.success(`Gave ${badge.name} to ${successCount} learner${successCount === 1 ? "" : "s"}`);
+      if (failCount) toast.warning(`Couldn't give it to ${failCount} learner${failCount === 1 ? "" : "s"}`);
+      if (!successCount) toast.error("No one got the badge. Try again.");
+      onAwarded?.();
+      onOpenChange(false);
+    } catch {
+      toast.error("Couldn't award the badge. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
-
-  
-  const [useImageUrl, setUseImageUrl] = useState(false);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-
-   const handleAwardBadge = async () => {
-     let badgeData;
-     
-     if (activeTab === "predefined") {
-       if (!selectedPredefinedBadge) {
-         toast.error("Please select a badge to award.");
-         return;
-       }
-       const selected = predefinedBadges.find(b => b.id === selectedPredefinedBadge);
-       badgeData = {
-         type: selected!.name,
-         name: selected!.name,
-         emoji: selected!.emoji,
-         imageUrl: "",
-       };
-     } else {
-       if (!customBadge.type || !customBadge.name) {
-         toast.error("Badge type and name are required.");
-         return;
-       }
-       if (!customBadge.emoji && !customBadge.imageUrl) {
-         toast.error("Please provide either an emoji or image URL.");
-         return;
-       }
-       badgeData = {
-         type: customBadge.type,
-         name: customBadge.name,
-         emoji: customBadge.emoji,
-         imageUrl: customBadge.imageUrl,
-         color: customBadge.color,
-         style: customBadge.style,
-       };
-     }
-
-     setIsSubmitting(true);
-     try {
-       await awardBadge(userId, badgeData);
-       toast.success(`Badge "${badgeData.name}" awarded successfully!`);
-       setIsOpen(false);
-       resetForm();
-       onBadgeAwarded?.();
-     } catch (error) {
-       console.error("Error awarding badge:", error);
-       toast.error("Failed to award badge. Please try again.");
-     } finally {
-       setIsSubmitting(false);
-     }
-   };
-
-   const resetForm = () => {
-     setSelectedPredefinedBadge(null);
-     setCustomBadge({ type: "", name: "", emoji: "", imageUrl: "", color: "#3B82F6", style: "pixel" });
-     setUseImageUrl(false);
-     setShowEmojiPicker(false);
-     setActiveTab("predefined");
-   };
-
-   const getBadgePreview = () => {
-     if (activeTab === "predefined" && selectedPredefinedBadge) {
-       const selected = predefinedBadges.find(b => b.id === selectedPredefinedBadge);
-       return { type: selected!.name, name: selected!.name, emoji: selected!.emoji, imageUrl: "", awardedAt: new Date().toISOString() };
-     }
-     if (activeTab === "custom") {
-       return {
-         type: customBadge.type || "Custom Badge",
-         name: customBadge.name || "Preview Badge",
-         emoji: customBadge.emoji || "🏆",
-         imageUrl: customBadge.imageUrl || "",
-         color: customBadge.color,
-         style: customBadge.style,
-         awardedAt: new Date().toISOString()
-       };
-     }
-     return null;
-   };
-
-  const preview = getBadgePreview();
+  const tabCls = (on: boolean) => cn("rounded-md px-3 py-1 text-sm font-semibold", on ? "bg-background shadow-sm" : "text-muted-foreground");
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" className="gap-2">
-          <Award className="h-4 w-4" /> Award Badge
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <BadgePlus className="h-5 w-5" /> Award an Achievement Badge
-          </DialogTitle>
-        </DialogHeader>
-        
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "predefined" | "custom")} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="custom">Custom Badge</TabsTrigger>
-            <TabsTrigger value="predefined">Predefined Badges</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="predefined" className="space-y-4">
-            <Label className="text-base font-semibold">Select a predefined badge:</Label>
-            <RadioGroup
-              value={selectedPredefinedBadge || ""}
-              onValueChange={setSelectedPredefinedBadge}
-              className="grid gap-2"
-            >
-              {predefinedBadges.map((badge) => (
-                <Label
-                  key={badge.id}
-                  htmlFor={badge.id}
-                  className="flex flex-col items-start space-x-0 space-y-1 p-3 border rounded-md cursor-pointer hover:bg-muted transition-colors"
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value={badge.id} id={badge.id} />
-                    <span className="text-lg">{badge.emoji}</span>
-                    <span className="font-medium">{badge.name}</span>
-                  </div>
-                  <p className="text-sm text-muted-foreground ml-7">{badge.description}</p>
-                </Label>
-              ))}
-            </RadioGroup>
-          </TabsContent>
-          
-          <TabsContent value="custom" className="space-y-4">
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="custom-type">Badge Type *</Label>
-                <Input
-                  id="custom-type"
-                  placeholder="e.g., Problem Solver, Great Teammate"
-                  value={customBadge.type}
-                  onChange={(e) => setCustomBadge({ ...customBadge, type: e.target.value })}
-                />
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="flex w-full flex-col gap-4 overflow-y-auto sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>Award a badge</SheetTitle>
+          <SheetDescription>{`To ${n} learner${n === 1 ? "" : "s"}`}</SheetDescription>
+        </SheetHeader>
+
+        <div role="tablist" className="inline-flex w-fit rounded-lg bg-muted p-1">
+          <button type="button" role="tab" aria-selected={tab === "pick"} className={tabCls(tab === "pick")} onClick={() => setTab("pick")}>
+            Pick a badge
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "new"} className={tabCls(tab === "new")} onClick={() => setTab("new")}>
+            Make a new one
+          </button>
+        </div>
+
+        {tab === "pick" ? (
+          <div className="grid grid-cols-4 gap-1">
+            {PRESETS.map((b, i) => (
+              <button key={b.name} type="button" aria-label={b.name} aria-pressed={i === picked} onClick={() => setPicked(i)} className={cn("rounded-xl p-2 hover:bg-muted", i === picked && "bg-muted ring-2 ring-foreground")}>
+                <BadgeSticker name={b.name} emoji={b.emoji} color={b.color} size="md" showName />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="grid gap-3">
+            <label className="grid gap-1 text-xs text-muted-foreground">
+              Name
+              <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Demo day hero" maxLength={40} />
+            </label>
+            <div className="grid gap-1 text-xs text-muted-foreground">
+              Emoji
+              <div className="flex flex-wrap gap-1">
+                {EMOJIS.map((e) => (
+                  <button key={e} type="button" aria-pressed={draft.emoji === e} onClick={() => setDraft({ ...draft, emoji: e })} className={cn("h-8 w-8 rounded-md bg-muted text-lg", draft.emoji === e && "bg-background ring-2 ring-foreground")}>
+                    {e}
+                  </button>
+                ))}
               </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="custom-name">Badge Name *</Label>
-                <Input
-                  id="custom-name"
-                  placeholder="e.g., For debugging the login flow"
-                  value={customBadge.name}
-                  onChange={(e) => setCustomBadge({ ...customBadge, name: e.target.value })}
-                />
+            </div>
+            <label className="grid gap-1 text-xs text-muted-foreground">
+              Picture link
+              <Input value={draft.imageUrl} onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })} placeholder="Optional · direct link to a .png or .jpg" />
+              {pic === "checking" && <span>Checking…</span>}
+              {pic === "ok" && <span className="text-green-600">Picture loads</span>}
+              {pic === "bad" && <span className="text-red-600">Can't load this link. The emoji shows instead. Drive / Canva share links don't work.</span>}
+            </label>
+            <div className="grid gap-1 text-xs text-muted-foreground">
+              Color
+              <div className="flex flex-wrap gap-1.5">
+                {COLORS.map((c) => (
+                  <button key={c} type="button" aria-label={`Color ${c}`} aria-pressed={draft.color === c} onClick={() => setDraft({ ...draft, color: c })} className={cn("h-6 w-6 rounded-full ring-offset-2 ring-offset-background", draft.color === c && "ring-2 ring-foreground")} style={{ background: c }} />
+                ))}
               </div>
-              
-              <div className="space-y-3">
-                <Label>Badge Icon *</Label>
-                <RadioGroup value={useImageUrl ? "url" : "emoji"} onValueChange={(v) => setUseImageUrl(v === "url")}>
-                  <div className="flex gap-4">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="emoji" id="emoji" />
-                      <Label htmlFor="emoji" className="cursor-pointer">Select Emoji</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="url" id="url" />
-                      <Label htmlFor="url" className="cursor-pointer">Image URL</Label>
-                    </div>
-                  </div>
-                </RadioGroup>
-                
-                {useImageUrl ? (
-                  <div className="space-y-2">
-                    <Input
-                      placeholder="https://example.com/badge.png"
-                      value={customBadge.imageUrl}
-                      onChange={(e) => setCustomBadge({ ...customBadge, imageUrl: e.target.value })}
-                    />
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Select an emoji..."
-                        value={customBadge.emoji}
-                        onChange={(e) => setCustomBadge({ ...customBadge, emoji: e.target.value })}
-                        onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                        readOnly
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                      >
-                        <Sparkles className="h-4 w-4" />
-                      </Button>
-                    </div>
-                    {showEmojiPicker && (
-                      <div className="border rounded-md p-3 max-h-40 overflow-y-auto">
-                        <div className="flex flex-wrap gap-2">
-                          {emojiOptions.map((emoji) => (
-                            <button
-                              key={emoji}
-                              type="button"
-                              onClick={() => {
-                                setCustomBadge({ ...customBadge, emoji });
-                                setShowEmojiPicker(false);
-                              }}
-                              className="text-2xl hover:bg-muted p-1 rounded transition-colors"
-                            >
-                              {emoji}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                   </div>
-                 )}
-               </div>
+            </div>
+          </div>
+        )}
 
-               <div className="space-y-3">
-                 <Label>Badge Style *</Label>
-                 <RadioGroup
-                   value={customBadge.style}
-onValueChange={(v) => setCustomBadge({ ...customBadge, style: v as "pixel" | "rounded" | "minimal" | "image" })}
-                    className="grid grid-cols-2 gap-3"
-                 >
-                   <div className="flex items-center space-x-2 border rounded-md p-3 cursor-pointer hover:bg-muted transition-colors">
-                     <RadioGroupItem value="pixel" id="pixel" />
-                     <Label htmlFor="pixel" className="cursor-pointer flex-1">
-                       <div className="text-sm font-medium">Pixel</div>
-                       <div className="text-xs text-muted-foreground">Classic retro style</div>
-                     </Label>
-                   </div>
-                   <div className="flex items-center space-x-2 border rounded-md p-3 cursor-pointer hover:bg-muted transition-colors">
-                     <RadioGroupItem value="rounded" id="rounded" />
-                     <Label htmlFor="rounded" className="cursor-pointer flex-1">
-                       <div className="text-sm font-medium">Circle</div>
-                       <div className="text-xs text-muted-foreground">Picture-only badge</div>
-                     </Label>
-                   </div>
-<div className="flex items-center space-x-2 border rounded-md p-3 cursor-pointer hover:bg-muted transition-colors">
-                      <RadioGroupItem value="minimal" id="minimal" />
-                      <Label htmlFor="minimal" className="cursor-pointer flex-1">
-                        <div className="text-sm font-medium">Dot</div>
-                        <div className="text-xs text-muted-foreground">Minimal indicator</div>
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2 border rounded-md p-3 cursor-pointer hover:bg-muted transition-colors">
-                      <RadioGroupItem value="image" id="image" />
-                      <Label htmlFor="image" className="cursor-pointer flex-1">
-                        <div className="text-sm font-medium">Image</div>
-                        <div className="text-xs text-muted-foreground">Pure PNG upload</div>
-                      </Label>
-                    </div>
-                  </RadioGroup>
-               </div>
+        <div className="flex items-end justify-around rounded-xl bg-muted p-3 text-foreground">
+          <BadgeSticker {...badge} name={badge.name || "Untitled"} showName />
+          <BadgeSticker {...badge} name={badge.name || "Untitled"} size="md" />
+          <BadgeSticker {...badge} name={badge.name || "Untitled"} size="sm" />
+        </div>
 
-               <div className="space-y-3">
-                 <Label className="flex items-center gap-2">
-                   <Palette className="h-4 w-4" />
-                   Badge Color *
-                 </Label>
+        <div className="mt-auto flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="button" disabled={busy || !badge.name || !n} onClick={award}>
+            {`Award to ${n}`}
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
 
-                 {/* Predefined Color Palette */}
-                 <div className="space-y-2">
-                   <Label className="text-sm text-muted-foreground">Choose from palette:</Label>
-                   <div className="grid grid-cols-6 gap-2">
-                     {badgeColors.map((color) => (
-                       <button
-                         key={color.name}
-                         type="button"
-                         onClick={() => setCustomBadge({ ...customBadge, color: color.hex })}
-                         className={`w-8 h-8 rounded-full border-2 transition-all hover:scale-110 ${
-                           customBadge.color === color.hex ? 'border-gray-800 shadow-lg' : 'border-gray-300'
-                         }`}
-                         style={{ backgroundColor: color.hex }}
-                         title={color.name}
-                       />
-                     ))}
-                   </div>
-                 </div>
-
-                 {/* Custom Hex Color Input */}
-                 <div className="space-y-2">
-                   <Label className="text-sm text-muted-foreground">Or enter custom hex color:</Label>
-                   <div className="flex gap-2">
-                     <Input
-                       type="color"
-                       value={customBadge.color}
-                       onChange={(e) => setCustomBadge({ ...customBadge, color: e.target.value })}
-                       className="w-16 h-10 p-1 border rounded cursor-pointer"
-                     />
-                     <Input
-                       placeholder="#3B82F6"
-                       value={customBadge.color}
-                       onChange={(e) => setCustomBadge({ ...customBadge, color: e.target.value })}
-                       className="flex-1"
-                     />
-                   </div>
-                 </div>
-               </div>
-             </div>
-           </TabsContent>
-         </Tabs>
-
-         <div className="mt-6 p-4 border rounded-lg bg-muted/50">
-           <Label className="text-sm text-muted-foreground mb-2 block">Badge Preview:</Label>
-           {preview ? (
-             <div className="flex items-center gap-4">
-               <BadgeRenderer badge={preview} showTooltip={false} />
-               <div className="flex-1">
-                 <p className="font-medium">{preview.name}</p>
-                 <p className="text-sm text-muted-foreground">{preview.type}</p>
-                 {preview.color && (
-                   <p className="text-xs text-muted-foreground mt-1">
-                     Color: {preview.color} • Style: {preview.style || 'pixel'}
-                   </p>
-                 )}
-               </div>
-             </div>
-           ) : (
-             <div className="text-muted-foreground">No badge selected</div>
-           )}
-         </div>
-
-         <DialogFooter>
-           <Button
-             type="button"
-             variant="outline"
-             onClick={() => setIsOpen(false)}
-             disabled={isSubmitting}
-           >
-             Cancel
-           </Button>
-           <Button type="button" onClick={handleAwardBadge} disabled={isSubmitting}>
-             {isSubmitting ? "Awarding..." : "Award Badge"}
-           </Button>
-         </DialogFooter>
-       </DialogContent>
-     </Dialog>
-   );
- }
+export function AwardBadgeButton({ userId, onBadgeAwarded }: { userId: string; onBadgeAwarded?: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" className="gap-2" onClick={() => setOpen(true)}>
+        <Award className="h-4 w-4" /> Award Badge
+      </Button>
+      {open && <AwardBadgeSheet userIds={[userId]} open onOpenChange={setOpen} onAwarded={onBadgeAwarded} />}
+    </>
+  );
+}

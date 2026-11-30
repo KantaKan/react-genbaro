@@ -39,7 +39,7 @@ interface AdminUsersTableProps {
 
 import { BarometerVisual, reflectionZones } from "@/components/barometer-visual";
 import { BulkActionsBar } from "@/components/bulk-actions-bar";
-import { AwardBadgeBulkDialog } from "@/components/award-badge-bulk-dialog";
+import { AwardBadgeSheet } from "@/components/award-badge-button";
 import { AwardCareEnergyBulkDialog } from "@/components/award-care-energy-bulk-dialog";
 import { BulkAttendanceDialog } from "@/components/bulk-attendance-dialog";
 import { LoadingRow } from "@/components/loading-row";
@@ -505,11 +505,11 @@ export function AdminUsersTable({ users, isLoading }: AdminUsersTableProps) {
         </Table>
       </div>
 
-      <AwardBadgeBulkDialog
-        isOpen={bulkBadgeOpen}
-        onClose={() => setBulkBadgeOpen(false)}
+      <AwardBadgeSheet
+        open={bulkBadgeOpen}
+        onOpenChange={setBulkBadgeOpen}
         userIds={Array.from(selectedUserIds)}
-        onSuccess={() => setSelectedUserIds(new Set())}
+        onAwarded={() => setSelectedUserIds(new Set())}
       />
 
       <AwardCareEnergyBulkDialog
