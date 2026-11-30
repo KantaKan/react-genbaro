@@ -90,7 +90,7 @@ export function ClassmatePanel({ person, isMe, onClose, onEditAvatar }: { person
           <h4 className="mb-2.5 mt-[22px] text-small font-semibold uppercase tracking-[.08em] text-l-ink3">Badges{person.badges?.length ? ` · ${person.badges.length}` : ""}</h4>
           {person.badges?.length ? (
             <div className="flex flex-wrap gap-2.5">
-              {person.badges.slice(0, 6).map((b) => (
+              {[...person.badges].sort((x, y) => Number(!!y._id && !!person.pinned_badge_ids?.includes(y._id)) - Number(!!x._id && !!person.pinned_badge_ids?.includes(x._id))).slice(0, 6).map((b) => (
                 <BadgeSticker key={b._id ?? b.name} name={b.name} emoji={b.emoji || undefined} imageUrl={b.imageUrl || undefined} color={b.color || undefined} size="md" showName className="w-[64px]" />
               ))}
             </div>

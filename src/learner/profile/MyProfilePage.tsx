@@ -13,6 +13,8 @@ import { nicknames } from "../lib/name";
 import type { Person } from "../lib/people";
 import { Medal } from "../today/Medal";
 import { BadgeSticker } from "@/components/badge/BadgeSticker";
+import { BadgeSheet } from "./BadgeSheet";
+import type { Badge } from "@/domain/types";
 import { useMyPlant } from "../lib/useMyPlant";
 import { AvatarEditor } from "../avatar/AvatarEditor";
 import { StylePicker } from "../checkin/StylePicker";
@@ -31,7 +33,8 @@ export function MyProfilePage() {
   const me = userData as Person | null;
   const summary = useQuery(["my-summary"], learnerApi.getSummary);
   const reflections = useQuery(["my-reflections", me?._id], () => learnerApi.getMyReflections(me!._id), { enabled: !!me?._id });
-  const { byId } = usePeople();
+  const { byId, list: people } = usePeople();
+  const [openBadge, setOpenBadge] = useState<Badge | null>(null);
   const { isChampion, medals } = useChampion();
   const [skill, setSkill] = useState("");
   const [skills, setSkills] = useState<string[] | null>(null);
@@ -153,7 +156,10 @@ export function MyProfilePage() {
             <h3 className="text-title font-semibold">Badges</h3>
             <div className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3.5">
               {(me.badges ?? []).map((b) => (
-                <BadgeSticker key={b._id ?? b.name} name={b.name} emoji={b.emoji || undefined} imageUrl={b.imageUrl || undefined} color={b.color || undefined} showName />
+                <button key={b._id ?? b.name} type="button" onClick={() => setOpenBadge(b)} className="relative rounded-xl focus-visible:outline focus-visible:outline-2">
+                  <BadgeSticker name={b.name} emoji={b.emoji || undefined} imageUrl={b.imageUrl || undefined} color={b.color || undefined} showName />
+                  {b._id && me.pinned_badge_ids?.includes(b._id) && <span aria-label="Pinned" className="absolute right-1 top-0 text-xs">📌</span>}
+                </button>
               ))}
               {medals.map((m) => (
                 <Medal key={m.week} name={`GenMate Cup · Week ${m.week_no}`} sub={medals.length >= 3 ? "Gold" : "Cup"} color={medals.length >= 3 ? "#f59e0b" : "#a1a1aa"} glyph={String(m.week_no)} />
@@ -212,6 +218,16 @@ export function MyProfilePage() {
         <AvatarEditor open onOpenChange={(o) => !o && setEditing(null)} current={me.avatar} seed={me._id} name={n.en} streak={s?.streak ?? 0} onSaved={() => refetchUserData?.()} />
       )}
       {editing === "style" && s && <StylePicker open onOpenChange={(o) => !o && setEditing(null)} summary={s} />}
+      {openBadge && (
+        <BadgeSheet
+          badge={openBadge}
+          meId={me._id}
+          pinned={me.pinned_badge_ids ?? []}
+          holders={people.filter((p) => p._id !== me._id && p.badges?.some((x) => x.name === openBadge.name)).length}
+          onClose={() => setOpenBadge(null)}
+          onSaved={() => (refetchUserData?.(), qc.invalidateQueries(["cohort-people"]), setOpenBadge(null))}
+        />
+      )}
       {editing === "profile" && <EditProfile me={me} onClose={() => setEditing(null)} onSaved={() => (refetchUserData?.(), qc.invalidateQueries(["cohort-people"]))} />}
     </div>
   );
