@@ -23,6 +23,6 @@ export default defineConfig({
     },
   },
   test: {
-    exclude: ["prototypes/**", "**/node_modules/**"],
+    exclude: ["**/node_modules/**"],
   },
 });
