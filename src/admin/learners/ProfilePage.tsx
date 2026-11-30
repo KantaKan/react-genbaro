@@ -16,6 +16,7 @@ import { AdminGiftBoxDialog } from "@/components/admin-gift-box-dialog";
 import { AdminCharacterDialog } from "@/components/character/AdminCharacterDialog";
 import { AdminPlantOverrideButton } from "@/components/admin-plant-override-button";
 import { ResetPasswordButton } from "./profile/ResetPasswordButton";
+import { AccountCard } from "./profile/AccountCard";
 import { useStaff } from "../team/useStaff";
 import { CourseStrip } from "./profile/CourseStrip";
 import { DayList, type Filter } from "./profile/DayList";
@@ -205,6 +206,7 @@ function LearnerProfile({ id }: { id: string }) {
             Add note
           </button>
         </section>
+        {staffMe.known && staffMe.can("cohort_admin") && <AccountCard key={`${o.learner.cohort_number}-${o.learner.jsd_number}-${o.learner.salesforce_id}`} learner={o.learner} onSaved={refresh} />}
         </div>
       </div>
     </div>

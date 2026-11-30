@@ -89,14 +89,14 @@ export function AdminUsersPage() {
   ];
 
   return (
-    <div className="container mx-auto py-10">
+    <div>
       {/* Page header */}
       <div className="flex flex-wrap justify-between items-center mb-6 gap-4">
-        <h1 className="text-2xl font-bold text-white">User Management</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight text-l-ink">Accounts</h1>
         <div className="flex items-center gap-3">
           {/* Cohort selector */}
           <div className="flex items-center gap-2">
-            <label htmlFor="cohort-select" className="text-sm text-white/60">
+            <label htmlFor="cohort-select" className="text-small text-l-ink3">
               Cohort:
             </label>
             <Select value={cohort} onValueChange={(value) => {
@@ -131,21 +131,16 @@ export function AdminUsersPage() {
       </div>
 
       {/* Tab switcher */}
-      <div
-        className="flex items-center gap-1 p-1 mb-6 rounded-xl w-fit"
-        style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}
-      >
+      <div role="tablist" className="mb-6 flex gap-4 border-b border-l-hair">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             id={`tab-${tab.key}`}
+            role="tab"
+            type="button"
+            aria-selected={activeTab === tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"
-            style={{
-              background: activeTab === tab.key ? "rgba(99,102,241,0.3)" : "transparent",
-              color: activeTab === tab.key ? "white" : "rgba(255,255,255,0.45)",
-              border: activeTab === tab.key ? "1px solid rgba(99,102,241,0.4)" : "1px solid transparent",
-            }}
+            className={`flex items-center gap-1.5 pb-2 text-small font-semibold ${activeTab === tab.key ? "text-l-ink shadow-[inset_0_-2px_0_var(--l-ink)]" : "text-l-ink3 hover:text-l-ink2"}`}
           >
             <span>{tab.emoji}</span>
             {tab.label}
