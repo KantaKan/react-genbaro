@@ -31,16 +31,16 @@ describe("StreakBadgesCard", () => {
       badge("Bug hunter", "2026-08-20T00:00:00Z", { emoji: "🐛" }),
       badge("Demo star", "2026-09-01T00:00:00Z", { emoji: "", imageUrl: "https://example.com/star.png", style: "image" }),
     ]);
-    const names = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    const names = screen.getAllByRole("img").map((b) => b.getAttribute("aria-label"));
     expect(names.slice(0, 3)).toEqual(["Demo star", "Bug hunter", "First week"]);
     expect(screen.getByText("🐛")).toBeInTheDocument();
-    expect(document.querySelector('image[href="https://example.com/star.png"]')).not.toBeNull();
+    expect(document.querySelector('img[src="https://example.com/star.png"]')).not.toBeNull();
   });
 
   it("links to every badge when there are more than fit", () => {
     renderCard(Array.from({ length: 9 }, (_, i) => badge(`Badge ${i}`, `2026-08-${String(10 + i).padStart(2, "0")}T00:00:00Z`)));
     expect(screen.getByRole("link", { name: "See all 9 badges" })).toHaveAttribute("href", "/learner/my-profile");
-    expect(screen.getAllByRole("button")).toHaveLength(8); // streak + 7 newest
+    expect(screen.getAllByRole("img")).toHaveLength(8);
   });
 
   it("invites you to earn one when there are none yet", () => {

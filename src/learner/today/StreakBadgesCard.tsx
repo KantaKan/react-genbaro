@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Badge } from "@/domain/types";
 import { Medal } from "./Medal";
+import { BadgeSticker } from "@/components/badge/BadgeSticker";
 import { Bone } from "@/components/LoadingSkeleton";
 
 const MAX = 8; // two rows of four
@@ -23,14 +24,14 @@ export function StreakBadgesCard({ badges, perfectWeek, weekOnTime }: { badges: 
       </p>
       <div className="mt-[18px] grid grid-cols-4 gap-x-1.5 gap-y-4">
         {shown.map((b) => (
-          <Medal
+          <BadgeSticker
             key={b._id ?? `${b.name}-${b.awardedAt}`}
             name={b.name}
-            sub={new Date(b.awardedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-            color={b.color || "#6366f1"}
             emoji={b.emoji || undefined}
             imageUrl={b.imageUrl || undefined}
-            glyph={b.name.slice(0, 1).toUpperCase()}
+            color={b.color || undefined}
+            showName
+            sub={new Date(b.awardedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
           />
         ))}
         {!perfectWeek && shown.length < MAX && <Medal name="Perfect week" sub={`${weekOnTime} of 5 days`} locked progress={Math.min(1, weekOnTime / 5)} />}

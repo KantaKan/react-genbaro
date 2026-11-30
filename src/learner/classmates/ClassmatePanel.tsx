@@ -10,7 +10,7 @@ import { nicknames } from "../lib/name";
 import type { Person } from "../lib/people";
 import { usePeople, safeUrl } from "../lib/usePeople";
 import { useChampion } from "../cup/useChampion";
-import { Medal } from "../today/Medal";
+import { BadgeSticker } from "@/components/badge/BadgeSticker";
 
 const QUICK = ["Great pair partner", "Always helps", "Clean code"];
 
@@ -91,7 +91,7 @@ export function ClassmatePanel({ person, isMe, onClose, onEditAvatar }: { person
           {person.badges?.length ? (
             <div className="flex flex-wrap gap-2.5">
               {person.badges.slice(0, 6).map((b) => (
-                <Medal key={b._id ?? b.name} name={b.name} color={b.color || "#6366f1"} glyph={b.name.slice(0, 1).toUpperCase()} />
+                <BadgeSticker key={b._id ?? b.name} name={b.name} emoji={b.emoji || undefined} imageUrl={b.imageUrl || undefined} color={b.color || undefined} size="md" showName className="w-[64px]" />
               ))}
             </div>
           ) : (

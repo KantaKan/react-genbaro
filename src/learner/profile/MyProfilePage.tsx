@@ -12,6 +12,7 @@ import { usePageHeader } from "../shell/LearnerShell";
 import { nicknames } from "../lib/name";
 import type { Person } from "../lib/people";
 import { Medal } from "../today/Medal";
+import { BadgeSticker } from "@/components/badge/BadgeSticker";
 import { useMyPlant } from "../lib/useMyPlant";
 import { AvatarEditor } from "../avatar/AvatarEditor";
 import { StylePicker } from "../checkin/StylePicker";
@@ -152,7 +153,7 @@ export function MyProfilePage() {
             <h3 className="text-title font-semibold">Badges</h3>
             <div className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3.5">
               {(me.badges ?? []).map((b) => (
-                <Medal key={b._id ?? b.name} name={b.name} color={b.color || "#6366f1"} glyph={b.name.slice(0, 1).toUpperCase()} />
+                <BadgeSticker key={b._id ?? b.name} name={b.name} emoji={b.emoji || undefined} imageUrl={b.imageUrl || undefined} color={b.color || undefined} showName />
               ))}
               {medals.map((m) => (
                 <Medal key={m.week} name={`GenMate Cup · Week ${m.week_no}`} sub={medals.length >= 3 ? "Gold" : "Cup"} color={medals.length >= 3 ? "#f59e0b" : "#a1a1aa"} glyph={String(m.week_no)} />
