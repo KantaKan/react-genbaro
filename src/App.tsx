@@ -16,7 +16,7 @@ import { AppErrorBanner } from "./components/AppErrorBanner";
 import { useAuthActions } from "./features/auth/useAuthActions";
 
 const AdminTablePage = lazy(() => import("./components/AdminTablePage").then((module) => ({ default: module.AdminTablePage })));
-const AdminUsersPage = lazy(() => import("./pages/admin-users-page").then((module) => ({ default: module.AdminUsersPage })));
+const AdminUsersPage = lazy(() => import("./admin/accounts/AccountsPage").then((m) => ({ default: m.AccountsPage })));
 const UserProfilePage = lazy(() => import("./pages/UserProfilePage"));
 const DirectoryRoute = lazy(() => import("./learner/classmates/DirectoryRoute"));
 const BoardPage = lazy(() => import("./learner/board/BoardPage").then((module) => ({ default: module.BoardPage })));

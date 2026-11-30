@@ -23,7 +23,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Weekly report", to: "/admin/report", icon: FileBarChart, section: "Daily" },
   { label: "All learners", to: "/admin/learners", icon: Users, section: "Learners" },
   { label: "Needs support", to: "/admin/support", icon: HeartHandshake, section: "Learners", badge: "support" },
-  { label: "Accounts & Salesforce IDs", to: "/admin/users", icon: IdCard, section: "Learners", cap: "cohort_admin" },
+  { label: "Accounts", to: "/admin/users", icon: IdCard, section: "Learners", cap: "cohort_admin" },
   { label: "GenMate groups", to: "/admin/groups", icon: UsersRound, section: "Learners", cap: "cohort_admin" },
   { label: "GenMate Cup", to: "/admin/cup", icon: Trophy, section: "Engage" },
   { label: "Announcements", to: "/admin/announce", icon: Megaphone, section: "Engage", cap: "announce" },
