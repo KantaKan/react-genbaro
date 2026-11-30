@@ -1,4 +1,4 @@
-import { CalendarRange, Crown, FileBarChart, Slack, KeyRound, HeartHandshake, CalendarOff, Download, SlidersHorizontal, UsersRound, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, Gamepad2, History, Megaphone, MessageCircle, Smile, Sprout, Sun, Trophy, Users, Wrench, type LucideIcon } from "lucide-react";
+import { CalendarRange, Crown, FileBarChart, Slack, KeyRound, HeartHandshake, CalendarOff, Download, SlidersHorizontal, UsersRound, BookOpen, CalendarCheck, CalendarDays, ClipboardCheck, Gamepad2, History, IdCard, Megaphone, MessageCircle, Smile, Sprout, Sun, Trophy, Users, Wrench, type LucideIcon } from "lucide-react";
 import type { Capability } from "../team/perm";
 
 export type AdminSection = "Daily" | "Learners" | "Engage" | "Play" | "Cohort";
@@ -23,6 +23,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: "Weekly report", to: "/admin/report", icon: FileBarChart, section: "Daily" },
   { label: "All learners", to: "/admin/learners", icon: Users, section: "Learners" },
   { label: "Needs support", to: "/admin/support", icon: HeartHandshake, section: "Learners", badge: "support" },
+  { label: "Accounts & Salesforce IDs", to: "/admin/users", icon: IdCard, section: "Learners", cap: "cohort_admin" },
   { label: "GenMate groups", to: "/admin/groups", icon: UsersRound, section: "Learners", cap: "cohort_admin" },
   { label: "GenMate Cup", to: "/admin/cup", icon: Trophy, section: "Engage" },
   { label: "Announcements", to: "/admin/announce", icon: Megaphone, section: "Engage", cap: "announce" },

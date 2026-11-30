@@ -26,7 +26,7 @@ export type LearnerRow = LearnerRef & { email: string; attendance_status?: strin
 export type Note = { id: string; user_id: string; author_id: string; author_name: string; text: string; created_at: string };
 export type SupportItem = { id: string; user_id: string; text: string; done: boolean; done_at?: string; author_name: string; created_at: string };
 export type Overview = {
-  learner: LearnerRef & { last_name: string; email: string; created_at: string; cohort_number: number };
+  learner: LearnerRef & { last_name: string; email: string; created_at: string; cohort_number: number; salesforce_id?: string };
   attendance_rate: number;
   leave_used: number;
   streak: number;

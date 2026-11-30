@@ -9,6 +9,9 @@ export const adminApi = {
   resetPassword: async (id: string) => (await data<{ temporary_password: string }>(api.post(`/admin/users/${id}/reset-password`))).temporary_password,
   me: () => data<StaffMe>(api.get("/admin/me")),
   cohorts: () => data<CohortInfo[]>(api.get("/admin/cohorts")),
+  updateLearner: async (id: string, p: { salesforce_id?: string; jsd_number?: string; genmate_group?: string; cohort_number?: number }) => {
+    await api.put(`/users/${id}`, p);
+  },
   today: (cohort: number) => data<TodayView>(api.get(`/admin/today?cohort=${cohort}`)),
   register: (cohort: number, week?: string) => data<RegisterView>(api.get(`/admin/attendance/register?cohort=${cohort}${week ? `&week=${week}` : ""}`)),
   /** Marks one session; `previous` is the record it replaced (null if none), for an exact Undo. */
